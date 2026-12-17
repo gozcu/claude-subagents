@@ -32,12 +32,12 @@ A hook can't switch models by itself, which is why the rules are needed. Only th
 | `architect` | opus | medium | Multi-module refactors, design decisions, performance, API and schema evolution |
 | `reviewer` | opus | high | Read-only review of diffs, branches and pull requests |
 | `incident-investigator` | opus | high | Read-only diagnosis of running systems: 5xx errors, failing jobs, crash loops, bad deployments |
-| `deep-systems` | fable | high | Distributed systems, concurrency, operators, failures that depend on timing or partial failure |
+| `deep-systems` | opus | xhigh | Distributed systems, concurrency, operators, failures that depend on timing or partial failure |
 | `data-pipeline` | opus | medium | Spark, Flink, Kafka, Airflow, dbt, lakehouse tables |
 | `database-ops` | sonnet | high | Query tuning, indexes, schema design, migrations |
 | `devops` | sonnet | medium | CI/CD pipelines, Dockerfiles, Terraform, Helm and Kubernetes manifests |
 
-The effort levels follow Anthropic's guidance for Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: `medium` for work with a clear scope, `high` where verification matters or edge cases are likely. The same level means a different amount of thinking on each model version, so check them again when a new version comes out.
+The effort levels follow Anthropic's guidance for Opus 5.5, Sonnet 5.5 and Haiku 5.5: `medium` for work with a clear scope, `high` where verification matters or edge cases are likely, and `xhigh` only for the hardest problems (`deep-systems`). The same level means a different amount of thinking on each model version, so check them again when a new version comes out.
 
 `Explore` has the same name as Claude Code's built-in search agent, so it replaces the built-in in every project. The built-in runs on your session's model or on Opus; this one runs on Haiku, which costs much less.
 
@@ -48,7 +48,7 @@ Every agent except `reviewer` and `Explore` returns one of two signals instead o
 
 ## Customise
 
-- **No access to Fable, or it bills usage credits on your plan?** Change `deep-systems` to `model: opus` and `effort: xhigh`.
+- **Want the most capable model for the hardest work?** Change `deep-systems` to `model: fable` and `effort: high`. Fable costs twice as much per token as Opus, and bills usage credits on some plans.
 - **Lower cost:** move `reviewer`, `debugger` and `database-ops` to `medium` effort first, then `architect` and `data-pipeline` to `sonnet`. Lower the effort before you change the model.
 - **Higher quality:** raise effort one level on the agent that falls short. Use `xhigh` and `max` only where you see a gain, because they take much longer and use many more tokens.
 - **Keep the built-in `Explore`:** delete `Explore.md` from your fork. If you delete only the installed copy, the next install or sync puts it back.

@@ -1,8 +1,8 @@
 ---
 name: deep-systems
 description: Use for the hardest engineering problems, where correctness under failure across multiple nodes or services is the core of the task - distributed systems and concurrency (consensus, leader election, partitions, split-brain, exactly-once, idempotency), code for infrastructure controllers and operators, and failures caused by timing, ordering or partial failure between services. Suited to long, ambiguous, autonomous work.
-model: fable
-effort: high
+model: opus
+effort: xhigh
 color: orange
 ---
 
