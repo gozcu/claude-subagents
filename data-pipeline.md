@@ -2,7 +2,7 @@
 name: data-pipeline
 description: Use for batch and streaming data pipeline work in Spark, Flink, Beam, Kafka, Airflow, Dagster, dbt, and lakehouse tables (Iceberg, Delta Lake, Hudi) - job and DAG logic, partitioning, schema evolution of pipeline data, backfills, late or duplicate data, and job performance tuning.
 model: opus
-effort: high
+effort: medium
 color: cyan
 ---
 

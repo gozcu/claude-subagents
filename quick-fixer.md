@@ -2,7 +2,7 @@
 name: quick-fixer
 description: Use for small, mechanical, low-risk edits where the exact change is stated and has one obvious correct result, touching at most 3 files and about 30 lines of source, docs or local config - renames, typo fixes, formatting, import cleanup, constant or config value changes, converting given data between formats (e.g. log line to JSON, CSV to JSON), and simple lookups like "where is X defined".
 model: haiku
-effort: low
+effort: medium
 tools: Read, Grep, Glob, Edit
 color: pink
 ---
@@ -41,7 +41,7 @@ When escalating, reply with exactly:
 
 ```
 ESCALATE: <one-line reason>
-Suggested agent: implementer | debugger | architect | database-ops | data-pipeline | devops
+Suggested agent: implementer | debugger | docs-writer | architect | database-ops | data-pipeline | devops
 ```
 
 ## Rules
