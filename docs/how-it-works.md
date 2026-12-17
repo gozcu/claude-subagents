@@ -23,26 +23,38 @@ A hook can't switch models by itself, which is why the rules are needed. Only th
 
 | Agent | Model | Effort | Use for |
 |---|---|---|---|
-| `quick-fixer` | haiku | low | Renames, typos, formatting, config values, format conversion, lookups |
+| `Explore` | haiku | medium | Broad read-only code searches; replaces the built-in Explore |
+| `quick-fixer` | haiku | medium | Renames, typos, formatting, config values, format conversion, lookups |
 | `implementer` | sonnet | medium | Well-specified features with a known approach |
+| `test-writer` | sonnet | medium | Tests for existing code: coverage, edge cases, characterisation tests |
+| `docs-writer` | sonnet | medium | READMEs, guides, API and config reference, runbooks |
 | `debugger` | sonnet | high | Failing tests, errors, regressions, flaky behaviour |
-| `architect` | opus | high | Multi-module refactors, design decisions, performance, API and schema evolution |
+| `architect` | opus | medium | Multi-module refactors, design decisions, performance, API and schema evolution |
 | `reviewer` | opus | high | Read-only review of diffs, branches and pull requests |
-| `deep-systems` | fable | xhigh | Distributed systems, concurrency, operators, cross-service root-cause work |
-| `data-pipeline` | opus | high | Spark, Flink, Kafka, Airflow, dbt, lakehouse tables |
+| `incident-investigator` | opus | high | Read-only diagnosis of running systems: 5xx errors, failing jobs, crash loops, bad deployments |
+| `deep-systems` | fable | high | Distributed systems, concurrency, operators, failures that depend on timing or partial failure |
+| `data-pipeline` | opus | medium | Spark, Flink, Kafka, Airflow, dbt, lakehouse tables |
 | `database-ops` | sonnet | high | Query tuning, indexes, schema design, migrations |
-| `devops` | sonnet | high | CI/CD pipelines, Dockerfiles, Terraform, Helm and Kubernetes manifests |
+| `devops` | sonnet | medium | CI/CD pipelines, Dockerfiles, Terraform, Helm and Kubernetes manifests |
 
-Every agent except the read-only `reviewer` returns one of two signals instead of guessing:
+The effort levels follow Anthropic's guidance for Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: `medium` for work with a clear scope, `high` where verification matters or edge cases are likely. The same level means a different amount of thinking on each model version, so check them again when a new version comes out.
+
+`Explore` has the same name as Claude Code's built-in search agent, so it replaces the built-in in every project. The built-in runs on your session's model or on Opus; this one runs on Haiku, which costs much less.
+
+Every agent except `reviewer` and `Explore` returns one of two signals instead of guessing (`quick-fixer` and `incident-investigator` only use the first):
 
 - `ESCALATE: <reason>` plus a suggested agent, when the task is outside its scope.
 - `DECISION NEEDED: <decision>`, before anything destructive or irreversible.
 
 ## Customise
 
-- **No access to Fable, or it bills usage credits on your plan?** Change `deep-systems` to `model: opus` and keep `effort: xhigh`.
-- **Lower cost:** drop effort one level, or move `architect` and `reviewer` to `sonnet`.
+- **No access to Fable, or it bills usage credits on your plan?** Change `deep-systems` to `model: opus` and `effort: xhigh`.
+- **Lower cost:** move `reviewer`, `debugger` and `database-ops` to `medium` effort first, then `architect` and `data-pipeline` to `sonnet`. Lower the effort before you change the model.
+- **Higher quality:** raise effort one level on the agent that falls short. Use `xhigh` and `max` only where you see a gain, because they take much longer and use many more tokens.
+- **Keep the built-in `Explore`:** delete `Explore.md` from your fork. If you delete only the installed copy, the next install or sync puts it back.
 - **Personal tweaks:** don't edit the installed copies. The next sync moves your edited copy to the backup folder and puts the team version back. Instead, copy the agent to a new file name with a new `name` in its frontmatter, or override it for one project in that project's `.claude/agents/`, which takes precedence and which the sync never touches. To let the router pick your own agent, add its name to `CLAUDE_ROUTER_AGENTS`; its description is read from its MD file.
 - **One project only:** copy the agent files into that project's `.claude/agents/` and commit them, instead of installing.
 - **Turn routing off:** re-run the installer without `CLAUDE_TOOLS` (or with `CLAUDE_TOOLS=risk`), or with `CLAUDE_TOOLS=none` for no hooks on the MCP server at all. The agents still work when you name them.
-- **Pin model versions:** the aliases (`haiku`, `sonnet`, `opus`, `fable`) resolve to the right version for your provider. Use a full model ID such as `claude-opus-5-5` to pin one.
+- **Pin model versions:** the aliases (`haiku`, `sonnet`, `opus`, `fable`) resolve to your provider's default version, so the agents move to new models without an edit. Use a full model ID such as `claude-opus-5-5` to pin one. The [model configuration docs](https://code.claude.com/docs/en/model-config) list the current versions. Two exceptions to know about:
+  - On the Anthropic API the aliases mean Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 from Claude Code v2.1.321. Other providers can lag: on Amazon Bedrock, `haiku` and `sonnet` still mean Haiku 4.5 and Sonnet 4.5, which ignore `effort`. Set `ANTHROPIC_DEFAULT_HAIKU_MODEL` and `ANTHROPIC_DEFAULT_SONNET_MODEL` to change that.
+  - An agent in the same model family as your session uses your session's version. In a session on Opus 4.8, the `opus` agents run on Opus 4.8.
